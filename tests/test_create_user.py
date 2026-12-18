@@ -8,12 +8,14 @@ import helpers
 class TestCreateUser:
 
     @allure.title("Создание уникального пользователя")
-    def test_create_unique_user(self, register_response):
-        assert register_response.status_code == 200
-        assert register_response.json()["success"] is True
+    def test_create_unique_user(self, user_data, cleanup_user):
+        response = helpers.register_user(user_data)
+        assert response.status_code == 200
+        assert response.json()["success"] is True
 
     @allure.title("Создание уже зарегистрированного пользователя")
-    def test_create_existing_user(self, register_response, user_data):
+    def test_create_existing_user(self, user_data, cleanup_user):
+        helpers.register_user(user_data)
         response = helpers.register_user(user_data)
         assert response.status_code == 403
         assert response.json()["message"] == "User already exists"
